@@ -1,722 +1,355 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calendario Musical</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@300;400;500;700&display=swap');
-    
-    body { 
-      background-color: #0c0c0c; 
-      color: #f4f4f0; 
-      font-family: 'Inter', sans-serif; 
-      -webkit-font-smoothing: antialiased;
-    }
-
-    h1, h2, h3, .zombie-font {
-      font-family: 'Space Grotesk', sans-serif;
-    }
-
-    .border-subtle { border-color: #262626; }
-    .bg-card { background-color: #141414; }
-
-    .calendar-day {
-      transition: all 0.15s ease-in-out;
-      background-size: cover;
-      background-position: center;
-      border: 2px solid #222222;
-    }
-
-    .calendar-day:hover {
-      border-color: #f4f4f0;
-      transform: translateY(-2px);
-      box-shadow: 4px 4px 0px #f4f4f0;
-      z-index: 10;
-    }
-
-    .star-rating i {
-      cursor: pointer;
-      transition: color 0.1s ease;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendario musical</title>
+<meta name="claude:search" content="Calendario musical personal con un álbum por día. Cada día muestra la portada, el artista y botones para abrirlo en Spotify y Apple Music, con calificación de estrellas. Parecido a un calendario de aniversarios de discos.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f0f8;--sf:#fff;--fg:#1a1424;--mu:#6c6379;--ac:#d6246e;--acf:#fff;--ln:#ddd5e8;--sh:0 8px 30px rgba(40,20,70,.12);color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141019;--sf:#1f1829;--fg:#f2ecf7;--mu:#9d93ab;--ac:#ff6b9a;--acf:#1a0a12;--ln:#34294a;--sh:0 8px 30px rgba(0,0,0,.45);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141019;--sf:#1f1829;--fg:#f2ecf7;--mu:#9d93ab;--ac:#ff6b9a;--acf:#1a0a12;--ln:#34294a;--sh:0 8px 30px rgba(0,0,0,.45);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.45 "DM Sans",system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;margin:0;letter-spacing:-.02em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:22px 14px 40px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px;margin-bottom:20px}
+h1{font-size:clamp(34px,7vw,60px);font-weight:800;line-height:.95}
+.sub{color:var(--mu);margin:8px 0 0}
+.ctrl{display:flex;gap:8px;align-items:center}
+.btn{background:var(--sf);border:1.5px solid var(--ln);border-radius:12px;height:44px;min-width:44px;padding:0 14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--fg)}
+.btn:hover{border-color:var(--ac)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--acf)}
+select.btn{appearance:none;padding:0 12px;min-width:140px}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{margin-bottom:6px;color:var(--mu);font-size:12px;text-align:center}
+.cell{aspect-ratio:1;border-radius:12px;position:relative;overflow:hidden;border:1.5px solid var(--ln);background:var(--sf);padding:0;text-align:left}
+.cell.has{border-color:transparent;box-shadow:var(--sh)}
+.cell.has:hover{transform:translateY(-3px)}
+.cell.today{outline:3px solid var(--ac);outline-offset:2px}
+.cell svg,.cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,0) 55%)}
+.n{position:absolute;left:7px;top:5px;font:800 15px "Bricolage Grotesque",sans-serif;color:var(--mu)}
+.has .n{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.tt{position:absolute;left:7px;right:7px;bottom:6px;color:#fff;font-weight:700;font-size:11px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.more{position:absolute;right:6px;top:6px;background:var(--ac);color:var(--acf);border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px}
+.empty{margin-top:18px;color:var(--mu)}
+.back{position:fixed;inset:0;background:rgba(10,5,20,.7);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:14px;z-index:20;overflow-y:auto}
+.back.on{display:flex}
+.sheet{background:var(--bg);border-radius:20px;width:100%;max-width:760px;max-height:92vh;overflow-y:auto;padding:18px;box-shadow:var(--sh);margin:auto}
+.sh-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.sh-h h2{font-size:26px}
+.alb{display:grid;grid-template-columns:200px 1fr;gap:18px;background:var(--sf);border-radius:16px;padding:14px;margin-bottom:14px}
+.alb.sel{outline:3px solid var(--ac)}
+.art{aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--ln)}
+.art svg,.art img{width:100%;height:100%;object-fit:cover;display:block}
+.alb h3{font-size:24px;line-height:1.1}
+.ar{font-size:17px;margin:4px 0 2px}.mu{color:var(--mu);font-size:13px}
+.stars{display:flex;gap:2px;margin:10px 0}
+.st{background:none;border:0;font-size:26px;line-height:1;color:var(--ln);padding:2px}
+.st.on{color:#f5b301}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts .btn{height:40px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:700;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(max-width:560px){.alb{grid-template-columns:1fr}.tt{font-size:9px}.n{font-size:12px;left:5px}.dow,.grid{gap:4px}select.btn{min-width:110px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.cell{transition:transform .15s}
+</style>
 </head>
-<body class="min-h-screen flex flex-col justify-between p-6 md:p-12">
-
-  <!-- Header Estilo Zine -->
-  <header class="max-w-4xl mx-auto w-full flex justify-between items-center mb-12 border-b-2 border-subtle pb-6">
-    <div id="brandLogo" class="cursor-pointer" onclick="goHome()">
-      <h1 class="text-xl font-bold tracking-tight text-white uppercase">Calendario Musical</h1>
-      <p class="text-xs text-zinc-400 font-mono mt-0.5 tracking-wider">// ARCHIVO DE CUMPLEAÑOS</p>
-    </div>
-
-    <button id="adminBtn" onclick="toggleAdmin()" class="text-xs font-bold uppercase tracking-wider text-black bg-[#f4f4f0] hover:bg-white px-4 py-2 transition flex items-center gap-2 shadow-[2px_2px_0px_#555]">
-      <i class="fa-solid fa-lock text-[10px]" id="adminIcon"></i> <span id="adminText">Admin</span>
-    </button>
-  </header>
-
-  <!-- Vista Principal: Calendario -->
-  <main id="mainView" class="max-w-4xl mx-auto w-full flex-1">
-    
-    <!-- Controles de Mes -->
-    <div class="flex justify-between items-center mb-8">
-      <h2 id="monthTitle" class="text-3xl font-bold tracking-tight text-white uppercase underline decoration-2 underline-offset-8">
-        Enero
-      </h2>
-      <div class="flex items-center gap-2">
-        <button onclick="changeMonth(-1)" class="w-10 h-10 rounded border-2 border-subtle hover:border-white bg-card flex items-center justify-center text-zinc-300 hover:text-white transition shadow-[2px_2px_0px_#222]">
-          <i class="fa-solid fa-chevron-left text-xs"></i>
-        </button>
-        <button onclick="changeMonth(1)" class="w-10 h-10 rounded border-2 border-subtle hover:border-white bg-card flex items-center justify-center text-zinc-300 hover:text-white transition shadow-[2px_2px_0px_#222]">
-          <i class="fa-solid fa-chevron-right text-xs"></i>
-        </button>
-      </div>
-    </div>
-
-    <!-- Encabezado de Días -->
-    <div class="grid grid-cols-7 gap-2 mb-2 text-center text-xs text-zinc-500 font-bold uppercase tracking-widest">
-      <div>Dom</div><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div>
-    </div>
-
-    <!-- Grid del Calendario -->
-    <div id="calendarGrid" class="grid grid-cols-7 gap-2.5"></div>
-  </main>
-
-  <!-- Vista Álbum en Pantalla Completa / Vista Compartida -->
-  <main id="albumPage" class="max-w-2xl mx-auto w-full flex-1 hidden">
-    <div class="bg-card rounded-xl p-8 border-2 border-subtle shadow-[6px_6px_0px_#222]" id="albumPageContent"></div>
-  </main>
-
-  <!-- Modal para Día / Formulario -->
-  <div id="modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
-    <div class="bg-card max-w-md w-full rounded-xl p-6 relative border-2 border-subtle max-h-[85vh] overflow-y-auto shadow-[8px_8px_0px_#111]">
-      <button onclick="closeModal()" class="absolute top-5 right-5 text-zinc-400 hover:text-white text-base">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-      <div id="modalContent"></div>
-    </div>
-  </div>
-
-  <script>
-    const fullMusicData = {
-      "01-01": [{ id: "e1", title: "Aquí vamos otra vez", artist: "1280 Almas", year: "1998", note: "" }],
-      "01-15": [{ id: "e15", title: "Almendra", artist: "Almendra", year: "1969", note: "POR FIN" }],
-      "01-17": [{ id: "e17", title: "Circles", artist: "Mac Miller", year: "2020", note: "" }],
-      "01-27": [{ id: "e27", title: "Let’s Start Here", artist: "Lil Yachty", year: "2023", note: "" }],
-      "02-14": [{ id: "f14", title: "The Life of Pablo", artist: "Kanye West", year: "2016", note: "" }],
-      "02-19": [{ id: "f19", title: "Por si mañana no estoy", artist: "", year: "2021", note: "" }],
-      "02-24": [{ id: "f24", title: "Todavía No", artist: "La Paloma", year: "2023", note: "" }],
-      "02-25": [{ id: "f25", title: "Dios y la Mata de Lulo", artist: "Nicolas y los Fumadores", year: "2022", note: "" }],
-      "02-26": [{ id: "f26", title: "El Madrileño", artist: "C. Tangana", year: "2021", note: "" }],
-      "02-27": [{ id: "f27", title: "David Ruffin", artist: "David Ruffin", year: "1969", note: "no realmente pero lo es en mi corazón" }],
-      "02-28": [{ id: "f28", title: "CHASE", artist: "AARON MAY", year: "2019", note: "" }],
-      "03-03": [{ id: "m3", title: "American Teen", artist: "Khalid", year: "2017", note: "" }],
-      "03-09": [{ id: "m9", title: "Como Pez en el Hielo", artist: "Nicolás y los Fumadores", year: "2018", note: "" }],
-      "03-16": [{ id: "m16", title: "Gran Santiago", artist: "Teleradio Donoso", year: "2007", note: "" }],
-      "03-18": [{ id: "m18", title: "Cara y Cruz", artist: "Ayax y Prok", year: "2018", note: "" }],
-      "03-22": [{ id: "m22", title: "Mika’s Laundry", artist: "Matt Champion", year: "2024", note: "" }],
-      "03-24": [{ id: "m24", title: "Películas", artist: "La máquina de hacer pájaros", year: "1977", note: "" }],
-      "03-25": [{ id: "m25", title: "Casiopea", artist: "Casiopea", year: "1979", note: "" }],
-      "03-26": [{ id: "m26", title: "Comedown Machine", artist: "The Strokes", year: "2013", note: "" }],
-      "03-28": [{ id: "m28_1", title: "The Dude", artist: "Quincy Jones", year: "1981", note: "" }, { id: "m28_2", title: "10 Songs", artist: "Q", year: "2018", note: "" }],
-      "03-31": [{ id: "m31", title: "JúJú & The Flowerbug", artist: "Sunny Colon", year: "2023", note: "" }],
-      "04-02": [{ id: "a2", title: "Starry Cat", artist: "Starry Cat", year: "2013", note: "" }],
-      "04-10": [{ id: "a10_1", title: "The New Abnormal", artist: "The Strokes", year: "2020", note: "" }, { id: "a10_2", title: "QNEPT", artist: "JAZE", year: "2021", note: "" }],
-      "04-14": [{ id: "a14", title: "Damn", artist: "Kendrick Lamar", year: "2017", note: "" }],
-      "04-18": [{ id: "a18_1", title: "Cripta y vida", artist: "Pedropiedra", year: "2011", note: "" }, { id: "a18_2", title: "I Heard That Noise", artist: "quickly, quickly", year: "2017", note: "" }],
-      "04-23": [{ id: "a23", title: "FERXXO (VOL 1: MOR)", artist: "Feid", year: "2020", note: "" }],
-      "04-26": [{ id: "a26_1", title: "Apricot Princess", artist: "Rex Orange County", year: "2017", note: "" }, { id: "a26_2", title: "Por Cesarea", artist: "DILLOM", year: "2024", note: "" }],
-      "05-05": [{ id: "may5", title: "Soul, PRESENT", artist: "Q", year: "2023", note: "" }],
-      "05-06": [{ id: "may6", title: "Melanchole", artist: "Salvia Palth", year: "2013", note: "" }],
-      "05-08": [{ id: "may8", title: "Pedropiedra", artist: "Pedropiedra", year: "2009", note: "" }],
-      "05-10": [{ id: "may10", title: "Hopes and Fears", artist: "Keane", year: "2004", note: "" }],
-      "05-13": [{ id: "may13", title: "Mr Morale & the Big Steppers", artist: "Kendrick Lamar", year: "2022", note: "" }],
-      "05-17": [{ id: "may17_1", title: "IGOR", artist: "TYLER, THE CREATOR", year: "2019", note: "" }, { id: "may17_2", title: "Sayonara", artist: "Alvaro Diaz", year: "2024", note: "" }, { id: "may17_3", title: "Hit Me Hard and Soft", artist: "Billie Eilish", year: "2024", note: "" }],
-      "05-22": [{ id: "may22", title: "Omakase", artist: "Alvaro Diaz", year: "2024", note: "" }],
-      "05-23": [{ id: "may23", title: "Goodbye and good Riddance", artist: "Juice Wrld", year: "2018", note: "" }],
-      "06-05": [{ id: "j5", title: "The Shave Experiment (Director's Cut)", artist: "Q", year: "2021", note: "" }],
-      "06-06": [{ id: "j6", title: "Les Étolies Vagabondes", artist: "Nekfeu", year: "2019", note: "" }],
-      "06-08": [{ id: "j8", title: "Kids See Ghost", artist: "Kanye West & Kid Cudi", year: "2018", note: "" }],
-      "06-10": [{ id: "j10", title: "Channel Orange", artist: "Frank Ocean", year: "2012", note: "" }],
-      "06-16": [{ id: "j16_1", title: "Inefable", artist: "Micro Tdh", year: "2017", note: "" }, { id: "j16_2", title: "Abysmal Thoughts", artist: "The Drums", year: "2017", note: "" }],
-      "06-20": [{ id: "j20", title: "RANDOM ACCESS MEMORIES", artist: "DAFT PUNK", year: "2013", note: "" }],
-      "06-25": [{ id: "j25", title: "Vice Versa", artist: "Rauw Alejandro", year: "2021", note: "" }],
-      "06-26": [{ id: "j26", title: "El Retorno", artist: "Santiago Motorizado", year: "2021", note: "" }],
-      "06-29": [{ id: "j29", title: "DATA", artist: "Tainy", year: "2023", note: "" }],
-      "07-08": [{ id: "jul8", title: "Introducción a los Fother Muckers: Menudencias (Sólo para fanáticos)", artist: "Fother Muckers", year: "2011", note: "" }],
-      "07-11": [{ id: "jul11", title: "166", artist: "Milo J", year: "2024", note: "" }],
-      "07-15": [{ id: "jul15", title: "Gemini Rights", artist: "Steve Lacy", year: "2022", note: "" }],
-      "07-16": [{ id: "jul16", title: "Oh yeah?", artist: "Steve Lacy", year: "2022", note: "" }],
-      "07-17": [{ id: "jul17", title: "Kill the Lights", artist: "Tony Molina", year: "2018", note: "" }],
-      "07-28": [{ id: "jul28", title: "Utopia", artist: "Travis Scott", year: "2023", note: "" }],
-      "07-30": [{ id: "jul30", title: "Is This It", artist: "The Strokes", year: "2001", note: "" }],
-      "08-03": [{ id: "ag3", title: "Swimming", artist: "Mac Miller", year: "2018", note: "" }],
-      "08-08": [{ id: "ag8", title: "Coastal Grooves", artist: "Blood Orange", year: "2011", note: "" }],
-      "08-10": [{ id: "ag10_1", title: "Off The Wall", artist: "Michael Jackson", year: "1979", note: "" }, { id: "ag10_2", title: "Life is a Trip", artist: "Trippie Redd", year: "2018", note: "" }],
-      "08-14": [{ id: "ag14", title: "ATP", artist: "Nsqk", year: "2024", note: "" }],
-      "08-15": [{ id: "ag15", title: "Baby", artist: "Dijon", year: "2021", note: "" }],
-      "08-20": [{ id: "ag20_1", title: "Blonde", artist: "Frank Ocean", year: "2016", note: "" }, { id: "ag20_2", title: "Intershibuya La Mafia", artist: "Feid", year: "2021", note: "" }],
-      "08-25": [{ id: "ag25", title: "17", artist: "Xxxtentacion", year: "2017", note: "" }],
-      "08-26": [{ id: "ag26", title: "All The Topings", artist: "Panuccis Pizza", year: "2016", note: "" }],
-      "08-28": [{ id: "ag28_1", title: "CTV3 Cool Tape Vol.3", artist: "Jaden Smith", year: "2020", note: "" }, { id: "ag28_2", title: "Lets get it on", artist: "Marvin Gaye", year: "1973", note: "" }],
-      "08-29": [{ id: "ag29", title: "Donda", artist: "Kanye West", year: "2021", note: "" }],
-      "08-31": [{ id: "ag31", title: "Peperina", artist: "Serú Girán", year: "1981", note: "" }],
-      "09-02": [{ id: "s2", title: "Portamento", artist: "The Drums", year: "2011", note: "" }],
-      "09-03": [{ id: "s3", title: "Juventud Americana", artist: "Ases Falsos", year: "2012", note: "" }],
-      "09-04": [{ id: "s4_1", title: "Rodeo", artist: "Travis Scott", year: "2015", note: "" }, { id: "s4_2", title: "Bcos U Will Never B Free", artist: "Rex Orange County", year: "2015", note: "" }],
-      "09-05": [{ id: "s5_1", title: "Mourn", artist: "Corbin", year: "2017", note: "" }, { id: "s5_2", title: "Absolutely", artist: "Dijon", year: "2021", note: "" }],
-      "09-06": [{ id: "s6", title: "Inútil Corazón", artist: "Axel Catalán", year: "2022", note: "" }],
-      "09-07": [{ id: "s7_1", title: "Siembra", artist: "Rubén Blades & Willy Colón", year: "1978", note: "" }, { id: "s7_2", title: "Para Hondo", artist: "Cristobal Briceño", year: "2019", note: "" }],
-      "09-09": [{ id: "s9", title: "ALTA SUCIEDAD", artist: "ANDRES CALAMARO", year: "1997", note: "" }],
-      "09-11": [{ id: "s11", title: "Graduation", artist: "Kanye West", year: "2007", note: "" }],
-      "09-12": [{ id: "s12", title: "Bailar y llorar", artist: "teleradio donoso", year: "2008", note: "" }],
-      "09-13": [{ id: "s13", title: "Heaven Surrounds You", artist: "Surf Curse", year: "2019", note: "" }],
-      "09-14": [{ id: "s14", title: "Feliz Cumpleaños FERXXO te pirateamos el álbum", artist: "Feid", year: "2022", note: "" }],
-      "09-15": [{ id: "s15_1", title: "I will be on my one because there is a devil inside my body", artist: "Teen Suicide", year: "2012", note: "" }, { id: "s15_2", title: "SUPERNOVA", artist: "Ralphie Choo", year: "2023", note: "" }],
-      "09-20": [{ id: "s20", title: "El jardin de los presentes", artist: "Invisible", year: "1976", note: "" }],
-      "09-23": [{ id: "s23", title: "El Círculo", artist: "Kase.O", year: "2016", note: "" }],
-      "09-24": [{ id: "s24_1", title: "Nothing Was The Same", artist: "Drake", year: "2013", note: "" }, { id: "s24_2", title: "Nectar", artist: "Joji", year: "2020", note: "" }],
-      "09-25": [{ id: "s25", title: "De la Linea Diez al Sol", artist: "Niña Polaca", year: "2020", note: "" }],
-      "09-28": [{ id: "s28", title: "Songs In The Key of Life", artist: "Stevie Wonder", year: "1976", note: "" }],
-      "09-29": [{ id: "s29_1", title: "The Stranger", artist: "Billy Joel", year: "1977", note: "" }, { id: "s29_2", title: "Salvavidas(O de las balas perdidas)", artist: "La Maravillosa Orquesta del Alcohol", year: "2017", note: "" }],
-      "10-03": [{ id: "o3", title: "Un Golpe de Suerte", artist: "La Paloma", year: "2023", note: "" }],
-      "10-06": [{ id: "o6_1", title: "Artaud", artist: "Pescado Rabioso", year: "1973", note: "" }, { id: "o6_2", title: "Así se hace", artist: "Fother Muckers", year: "2008", note: "" }],
-      "10-08": [{ id: "o8", title: "Melophobia", artist: "Cage the Elephant", year: "2013", note: "" }],
-      "10-11": [{ id: "o11", title: "Emanuel", artist: "Pedro Piedra", year: "2013", note: "" }],
-      "10-13": [{ id: "o13", title: "52nd Street", artist: "Billy Joel", year: "1978", note: "" }],
-      "10-18": [{ id: "o18_1", title: "Reconoceronte", artist: "Los Mil Jinetes", year: "2010", note: "" }, { id: "o18_2", title: "Salen otras diez", artist: "Las Chaquetas Amarillas", year: "2014", note: "" }, { id: "o18_3", title: "Glimmer of God", artist: "Jean Dawson", year: "2024", note: "" }],
-      "10-21": [{ id: "o21", title: "Durazno Sangrando", artist: "Invisible", year: "1975", note: "" }],
-      "10-26": [{ id: "o26", title: "Ballads 1", artist: "Joji", year: "2018", note: "" }],
-      "10-28": [{ id: "o28_1", title: "Chromakopia", artist: "Tyler the Creator", year: "2024", note: "" }, { id: "o28_2", title: "Room in Fire", artist: "The Strokes", year: "2003", note: "" }, { id: "o28_3", title: "Dúo Niagara", artist: "Dúo Niagara", year: "2022", note: "" }],
-      "10-29": [{ id: "o29_1", title: "Felicilandia", artist: "Alvaro Diaz", year: "2021", note: "" }, { id: "o29_2", title: "No soy uno", artist: "Fother Muckers", year: "2008", note: "" }],
-      "10-31": [{ id: "o31", title: "Ghost with Skin", artist: "Corbin", year: "2021", note: "" }],
-      "11-04": [{ id: "n4", title: "Her Loss", artist: "Drake & 21 Savage", year: "2022", note: "" }],
-      "11-08": [{ id: "n8", title: "Mal que bien", artist: "Nicolas y los fumadores", year: "2022", note: "" }],
-      "11-11": [{ id: "n11_1", title: "No", artist: "Pánico", year: "1995", note: "" }, { id: "n11_2", title: "Espejo", artist: "ZPU", year: "2016", note: "" }, { id: "n11_3", title: "Modal Soul", artist: "Mojabes", year: "2005", note: "" }],
-      "11-15": [{ id: "n15", title: "Cosa Nuestra", artist: "Rauw Alejando", year: "2024", note: "" }],
-      "11-17": [{ id: "n17", title: "Syre", artist: "Jaden Smith", year: "2017", note: "" }],
-      "11-18": [{ id: "n18", title: "Harmless Melodies", artist: "Yellow Days", year: "2016", note: "" }],
-      "11-21": [{ id: "n21_1", title: "Justo y necesario", artist: "Fother Muckers", year: "2008", note: "" }, { id: "n21_2", title: "You", artist: "Larry Lovestein & The Velvet Revival", year: "2012", note: "" }],
-      "11-23": [{ id: "n23", title: "Roy", artist: "NSQK", year: "2022", note: "" }],
-      "11-26": [{ id: "n26", title: "Una idea, pero es triste", artist: "La Paloma", year: "2021", note: "" }],
-      "12-02": [{ id: "d2", title: "Awaken, My Love!", artist: "Childish Gambino", year: "2016", note: "" }],
-      "12-04": [{ id: "d4", title: "The Lo-Fis", artist: "Steve Lacy", year: "2020", note: "" }],
-      "12-06": [{ id: "d6", title: "Perro Viejo", artist: "Axel Catalán", year: "2016", note: "" }],
-      "12-09": [{ id: "d9_1", title: "Stoney", artist: "Post Malone", year: "2016", note: "" }, { id: "d9_2", title: "Lift Your Skinny Fists like Antennas to Heaven", artist: "Godspeed You! Black Emperor", year: "2000", note: "" }],
-      "12-10": [{ id: "d10", title: "Because the Internet", artist: "Childish Gambino", year: "2013", note: "" }],
-      "12-11": [{ id: "d11", title: "Man On The Moon lll", artist: "Kid Cudi", year: "2020", note: "" }],
-      "12-14": [{ id: "d14", title: "Spiderman Into the Spiderverse", artist: "Muchos", year: "2018", note: "" }],
-      "12-17": [{ id: "d17", title: "El Paisaje Salvaje", artist: "Fother Muckers", year: "2010", note: "" }],
-      "12-20": [{ id: "d20", title: "La Grasa de Las Capitales", artist: "Serú Giran", year: "1979", note: "" }],
-      "12-21": [{ id: "d21", title: "Sin Futuro", artist: "Axel Catalán?", year: "2018", note: "" }],
-      "12-24": [{ id: "d24_1", title: "X100PRE", artist: "Bad Bunny", year: "2018", note: "" }, { id: "d24_2", title: "Andate Cabrita", artist: "Los Mil Jinetes", year: "2008", note: "" }],
-      "12-25": [{ id: "d25", title: "Una Navidad con los Fother Muckers", artist: "Fother Muckers", year: "2008", note: "" }],
-      "12-30": [{ id: "d30", title: "Diaz Antes", artist: "Alvaro Diaz", year: "2020", note: "" }],
-      "12-31": [{ id: "d31", title: "Si No Tienes Nada Que Decir Entonces Calla", artist: "Fother Muckers", year: "2009", note: "" }]
-    };
-
-    const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
-    let currentMonth = new Date().getMonth();
-    let isAdmin = false;
-    let isIsolatedMode = false;
-
-    let db = JSON.parse(localStorage.getItem('musicCalendarDB_vRate')) || fullMusicData;
-
-    function getTodayKey() {
-      const today = new Date();
-      const m = String(today.getMonth() + 1).padStart(2, '0');
-      const d = String(today.getDate()).padStart(2, '0');
-      return `${m}-${d}`;
-    }
-
-    function saveDB() {
-      localStorage.setItem('musicCalendarDB_vRate', JSON.stringify(db));
-      renderCalendar(currentMonth);
-    }
-
-    function toggleAdmin() {
-      const adminPassword = 'roxin';
-      if (!isAdmin) {
-        const pass = prompt("Contraseña de administrador:");
-        if (pass === adminPassword) {
-          isAdmin = true;
-          document.getElementById('adminIcon').className = "fa-solid fa-lock-open text-black";
-          document.getElementById('adminBtn').classList.add('bg-emerald-400');
-          document.getElementById('adminText').innerText = "Admin Activo";
-          renderCalendar(currentMonth);
-        } else if (pass !== null) {
-          alert("Contraseña incorrecta.");
-        }
-      } else {
-        isAdmin = false;
-        document.getElementById('adminIcon').className = "fa-solid fa-lock";
-        document.getElementById('adminBtn').classList.remove('bg-emerald-400');
-        document.getElementById('adminText').innerText = "Admin";
-        renderCalendar(currentMonth);
-      }
-    }
-
-    function changeMonth(delta) {
-      if (isIsolatedMode) return;
-      currentMonth = (currentMonth + delta + 12) % 12;
-      renderCalendar(currentMonth);
-    }
-
-    function handleImageError(img) {
-      img.onerror = null;
-      img.src = 'https://images.placeholders.dev/?width=300&height=300&text=🎵&bgColor=%23111111&textColor=%23777777';
-    }
-
-    async function extractCoverFromUrl(url) {
-      if (!url) return '';
-      if (url.includes('spotify.com')) {
-        try {
-          const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`);
-          const data = await res.json();
-          if (data.thumbnail_url) return data.thumbnail_url;
-        } catch (e) {}
-      }
-      if (url.includes('apple.com')) {
-        try {
-          const match = url.match(/\/album\/[^\/]+\/([0-9]+)/) || url.match(/i=([0-9]+)/) || url.match(/id=([0-9]+)/);
-          if (match) {
-            const resApi = await fetch(`https://itunes.apple.com/lookup?id=${match[1]}`);
-            const dataApi = await resApi.json();
-            if (dataApi.results && dataApi.results[0].artworkUrl100) {
-              return dataApi.results[0].artworkUrl100.replace('100x100bb', '600x600bb');
-            }
-          }
-        } catch (e) {}
-      }
-      return '';
-    }
-
-    async function getAppleCoverUrl(title, artist) {
-      if (!title) return '';
-      const query = encodeURIComponent(`${title} ${artist || ''}`);
-      try {
-        const res = await fetch(`https://itunes.apple.com/search?term=${query}&entity=album&limit=1`);
-        const data = await res.json();
-        if (data.results && data.results.length > 0) {
-          return data.results[0].artworkUrl100.replace('100x100bb', '400x400bb');
-        }
-      } catch (e) {}
-      return 'https://images.placeholders.dev/?width=300&height=300&text=🎵&bgColor=%23111111&textColor=%23777777';
-    }
-
-    async function preloadCovers() {
-      for (const key in db) {
-        if (db[key] && db[key].length > 0) {
-          for (let item of db[key]) {
-            if (!item.cover) {
-              item.cover = await getAppleCoverUrl(item.title, item.artist);
-            }
-          }
-        }
-      }
-      localStorage.setItem('musicCalendarDB_vRate', JSON.stringify(db));
-      renderCalendar(currentMonth);
-    }
-
-    function setRating(key, albumId, rating) {
-      if (!db[key]) return;
-      const album = db[key].find(a => a.id === albumId);
-      if (album) {
-        album.rating = rating;
-        saveDB();
-        // Actualizar visualmente las estrellas si estamos en el modal o página de álbum
-        if (isIsolatedMode) {
-          renderIsolatedDayView(key);
-        } else {
-          const dateObj = new Date(2026, parseInt(key.split('-')[0]) - 1, parseInt(key.split('-')[1]));
-          openDayModal(key, dateObj.getDate(), monthNames[dateObj.getMonth()]);
-        }
-      }
-    }
-
-    function renderCalendar(month) {
-      const grid = document.getElementById('calendarGrid');
-      grid.innerHTML = '';
-      document.getElementById('monthTitle').innerText = monthNames[month];
-
-      const daysInMonth = new Date(2026, month + 1, 0).getDate();
-      const firstDay = new Date(2026, month, 1).getDay();
-      const todayKey = getTodayKey();
-
-      for (let i = 0; i < firstDay; i++) {
-        grid.appendChild(Object.assign(document.createElement('div'), { className: "h-24 rounded bg-[#101010]/40 border-2 border-transparent" }));
-      }
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const key = `${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const releases = db[key] || [];
-        const isToday = key === todayKey;
-
-        const dayCell = document.createElement('div');
-        dayCell.className = `calendar-day h-24 rounded-lg p-2.5 cursor-pointer flex flex-col justify-between overflow-hidden relative ${
-          isToday ? 'border-amber-400 shadow-[3px_3px_0px_#fbbf24]' : (releases.length > 0 ? 'border-subtle bg-card' : 'bg-[#111] border-subtle')
-        }`;
-
-        if (releases.length > 0) {
-          let mainAlbum = releases.find(a => a.isMainCover) || releases[0];
-          let coverUrl = mainAlbum.cover || '';
-          if (coverUrl) {
-            dayCell.style.backgroundImage = `linear-gradient(to top, rgba(12, 12, 12, 0.92), rgba(12, 12, 12, 0.5)), url('${coverUrl}')`;
-          }
-        }
-
-        let html = `<div class="flex justify-between items-center relative z-10"><span class="text-xs font-bold ${isToday ? 'text-amber-400' : (releases.length > 0 ? 'text-white' : 'text-zinc-600')}">${day}</span>`;
-        if (isAdmin) {
-          html += `<button onclick="event.stopPropagation(); openEditForm('${key}')" class="text-[9px] font-bold text-black bg-[#f4f4f0] px-1.5 py-0.5 rounded"><i class="fa-solid fa-plus"></i></button>`;
-        }
-        html += `</div>`;
-
-        if (releases.length > 0) {
-          html += `
-            <div class="truncate text-[10px] text-zinc-200 flex items-center gap-1.5 relative z-10 font-semibold">
-              <span class="w-2 h-2 rounded-none ${isToday ? 'bg-amber-400' : 'bg-white'} shrink-0"></span>
-              <span class="truncate">${releases[0].title}</span>
-            </div>
-          `;
-        }
-        dayCell.innerHTML = html;
-        dayCell.onclick = () => openDayModal(key, day, monthNames[month]);
-        grid.appendChild(dayCell);
-      }
-    }
-
-    async function openDayModal(key, day, monthName) {
-      const items = db[key] || [];
-      const isToday = key === getTodayKey();
-
-      let html = `
-        <div class="mb-6 flex justify-between items-center border-b-2 border-subtle pb-4">
-          <div>
-            <h3 class="text-base font-bold text-white uppercase">${day} de ${monthName}</h3>
-            ${isToday ? `<p class="text-[11px] text-amber-400 font-bold mt-0.5 uppercase tracking-wide">🎉 ¡Feliz Cumpleaños!</p>` : ''}
-          </div>
-          <button onclick="copyDayLink('${key}')" class="text-xs font-bold text-zinc-400 hover:text-white transition uppercase">
-            <i class="fa-solid fa-share-nodes"></i> Compartir
-          </button>
-        </div>
-      `;
-
-      if (items.length === 0) {
-        html += `<p class="text-xs text-zinc-600 italic py-6 text-center">Sin lanzamientos.</p>`;
-      } else {
-        for (let i = 0; i < items.length; i++) {
-          const item = items[i];
-          if (!item.cover) {
-            item.cover = await getAppleCoverUrl(item.title, item.artist);
-          }
-
-          let currentRating = item.rating || 0;
-          let starsHtml = '';
-          for (let s = 1; s <= 5; s++) {
-            starsHtml += `<i class="fa-${s <= currentRating ? 'solid' : 'regular'} fa-star text-amber-400 text-xs" onclick="setRating('${key}', '${item.id}', ${s})"></i>`;
-          }
-
-          html += `
-            <div class="mb-4 p-3 rounded-lg border-2 border-subtle bg-black flex flex-col gap-2">
-              <div class="flex items-center gap-3">
-                <img src="${item.cover}" onerror="handleImageError(this)" class="w-12 h-12 rounded object-cover border border-subtle bg-zinc-900">
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center gap-2">
-                    <h4 class="font-bold text-xs text-white truncate cursor-pointer hover:text-amber-400 transition" onclick="showAlbumPage('${key}', '${item.id}')">${item.title}</h4>
-                    ${item.isMainCover ? `<span class="text-[9px] zombie-font bg-amber-400 text-black px-1.5 py-0.2 uppercase font-bold">Portada</span>` : ''}
-                  </div>
-                  <p class="text-[11px] text-zinc-400 truncate">${item.artist || 'Artista'}${item.year ? ` • ${item.year}` : ''}</p>
-                  <div class="flex gap-2 mt-1">
-                    ${item.spotify ? `<a href="${item.spotify}" target="_blank" class="text-[10px] font-bold text-zinc-300 hover:text-emerald-400"><i class="fa-brands fa-spotify"></i> Spotify</a>` : ''}
-                    ${item.apple ? `<a href="${item.apple}" target="_blank" class="text-[10px] font-bold text-zinc-300 hover:text-pink-400"><i class="fa-brands fa-apple"></i> Apple</a>` : ''}
-                  </div>
-                </div>
-                ${isAdmin ? `
-                  <div class="flex items-center gap-1.5">
-                    ${i > 0 ? `<button onclick="moveAlbumOrder('${key}', ${i}, -1)" class="text-xs text-zinc-400 hover:text-white p-1" title="Subir"><i class="fa-solid fa-arrow-up"></i></button>` : ''}
-                    ${i < items.length - 1 ? `<button onclick="moveAlbumOrder('${key}', ${i}, 1)" class="text-xs text-zinc-400 hover:text-white p-1" title="Bajar"><i class="fa-solid fa-arrow-down"></i></button>` : ''}
-                    <button onclick="openEditForm('${key}', '${item.id}')" class="text-xs text-zinc-400 hover:text-amber-400 p-1"><i class="fa-solid fa-pen"></i></button>
-                    <button onclick="deleteAlbum('${key}', '${item.id}')" class="text-xs text-zinc-400 hover:text-rose-400 p-1"><i class="fa-solid fa-trash"></i></button>
-                  </div>
-                ` : ''}
-              </div>
-              <!-- Espacio de calificación para el cumpleañero -->
-              <div class="border-t border-subtle/60 pt-2 flex items-center justify-between text-xs">
-                <span class="text-[10px] text-zinc-400 uppercase tracking-widest font-mono">Calificación:</span>
-                <div class="star-rating flex gap-1">${starsHtml}</div>
-              </div>
-            </div>
-          `;
-        }
-      }
-
-      if (isAdmin) {
-        html += `<button onclick="openEditForm('${key}')" class="w-full mt-2 py-2.5 border-2 border-subtle hover:border-white text-white font-bold text-xs rounded-lg transition uppercase tracking-wider bg-black shadow-[2px_2px_0px_#333]">+ Agregar Álbum</button>`;
-      }
-
-      document.getElementById('modalContent').innerHTML = html;
-      document.getElementById('modal').classList.remove('hidden');
-      document.getElementById('modal').classList.add('flex');
-    }
-
-    function openEditForm(key, albumId = null) {
-      const item = albumId && db[key] ? db[key].find(a => a.id === albumId) : { title: '', artist: '', year: '', note: '', cover: '', spotify: '', apple: '', isMainCover: false };
-      
-      let html = `
-        <h3 class="text-sm font-bold text-white uppercase mb-4 tracking-wider">${albumId ? 'Editar Álbum' : 'Agregar Álbum'}</h3>
-        <form onsubmit="saveAlbumForm(event, '${key}', '${albumId || ''}')" class="space-y-3">
-          <div>
-            <label class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Álbum / Canción</label>
-            <input type="text" id="formTitle" value="${item.title}" required class="w-full bg-black border-2 border-subtle rounded p-2 text-xs text-white focus:outline-none focus:border-white">
-          </div>
-          <div>
-            <label class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Artista</label>
-            <input type="text" id="formArtist" value="${item.artist}" class="w-full bg-black border-2 border-subtle rounded p-2 text-xs text-white focus:outline-none focus:border-white">
-          </div>
-          <div>
-            <label class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Año de Lanzamiento</label>
-            <input type="number" id="formYear" value="${item.year || ''}" placeholder="Ej: 2016" class="w-full bg-black border-2 border-subtle rounded p-2 text-xs text-white focus:outline-none focus:border-white">
-          </div>
-          <div>
-            <label class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Spotify Link</label>
-            <input type="url" id="formSpotify" value="${item.spotify || ''}" class="w-full bg-black border-2 border-subtle rounded p-2 text-xs text-white focus:outline-none focus:border-white">
-          </div>
-          <div>
-            <label class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Apple Music Link</label>
-            <input type="url" id="formApple" value="${item.apple || ''}" class="w-full bg-black border-2 border-subtle rounded p-2 text-xs text-white focus:outline-none focus:border-white">
-          </div>
-          <div>
-            <label class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">URL Portada Imagen (Opcional)</label>
-            <input type="url" id="formCover" value="${item.cover || ''}" class="w-full bg-black border-2 border-subtle rounded p-2 text-xs text-white focus:outline-none focus:border-white">
-          </div>
-          <div>
-            <label class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Nota</label>
-            <textarea id="formNote" class="w-full bg-black border-2 border-subtle rounded p-2 text-xs text-white focus:outline-none focus:border-white">${item.note || ''}</textarea>
-          </div>
-          <div class="flex items-center gap-2 pt-1">
-            <input type="checkbox" id="formIsMainCover" ${item.isMainCover ? 'checked' : ''} class="rounded bg-black border-subtle text-amber-400 focus:ring-0">
-            <label for="formIsMainCover" class="text-xs text-zinc-300 cursor-pointer font-medium">Usar como portada de fondo de este día</label>
-          </div>
-          <button type="submit" id="saveSubmitBtn" class="w-full bg-[#f4f4f0] text-black py-2.5 rounded font-bold text-xs uppercase tracking-wider transition hover:bg-white mt-2 shadow-[2px_2px_0px_#555]">Guardar</button>
-        </form>
-      `;
-
-      document.getElementById('modalContent').innerHTML = html;
-      document.getElementById('modal').classList.remove('hidden');
-      document.getElementById('modal').classList.add('flex');
-    }
-
-    async function saveAlbumForm(e, key, albumId) {
-      e.preventDefault();
-      
-      const submitBtn = document.getElementById('saveSubmitBtn');
-      if (submitBtn) {
-        submitBtn.innerText = "Guardando...";
-        submitBtn.disabled = true;
-      }
-
-      if (!db[key]) db[key] = [];
-
-      const title = document.getElementById('formTitle').value;
-      const artist = document.getElementById('formArtist').value;
-      const year = document.getElementById('formYear').value;
-      const spotify = document.getElementById('formSpotify').value;
-      const apple = document.getElementById('formApple').value;
-      let cover = document.getElementById('formCover').value;
-      const isMainCover = document.getElementById('formIsMainCover').checked;
-
-      let extracted = await extractCoverFromUrl(spotify);
-      if (!extracted) {
-        extracted = await extractCoverFromUrl(apple);
-      }
-
-      if (extracted) {
-        cover = extracted;
-      } else if (!cover) {
-        cover = await getAppleCoverUrl(title, artist);
-      }
-
-      if (isMainCover) {
-        db[key].forEach(a => a.isMainCover = false);
-      }
-
-      const existingAlbum = albumId ? db[key].find(a => a.id === albumId) : null;
-
-      const newAlbum = {
-        id: albumId || String(Date.now()),
-        title: title,
-        artist: artist,
-        year: year,
-        spotify: spotify,
-        apple: apple,
-        cover: cover,
-        isMainCover: isMainCover,
-        note: document.getElementById('formNote').value,
-        rating: existingAlbum ? (existingAlbum.rating || 0) : 0
-      };
-
-      if (albumId) {
-        const idx = db[key].findIndex(a => a.id === albumId);
-        if (idx !== -1) db[key][idx] = newAlbum;
-      } else {
-        db[key].push(newAlbum);
-      }
-
-      saveDB();
-      closeModal();
-
-      if (isIsolatedMode) {
-        renderIsolatedDayView(key);
-      }
-    }
-
-    function moveAlbumOrder(key, index, direction) {
-      const items = db[key];
-      const targetIndex = index + direction;
-      if (targetIndex >= 0 && targetIndex < items.length) {
-        const temp = items[index];
-        items[index] = items[targetIndex];
-        items[targetIndex] = temp;
-        saveDB();
-        const dateObj = new Date(2026, parseInt(key.split('-')[0]) - 1, parseInt(key.split('-')[1]));
-        openDayModal(key, dateObj.getDate(), monthNames[dateObj.getMonth()]);
-      }
-    }
-
-    function deleteAlbum(key, albumId) {
-      if (confirm("¿Eliminar este álbum?")) {
-        db[key] = db[key].filter(a => a.id !== albumId);
-        saveDB();
-        closeModal();
-      }
-    }
-
-    async function showAlbumPage(key, albumId) {
-      const album = db[key].find(a => a.id === albumId);
-      closeModal();
-      document.getElementById('mainView').classList.add('hidden');
-      const albumPage = document.getElementById('albumPage');
-      const isToday = key === getTodayKey();
-
-      let coverUrl = album ? album.cover : '';
-      if (album && !coverUrl) {
-        coverUrl = await getAppleCoverUrl(album.title, album.artist);
-      }
-
-      let currentRating = album ? (album.rating || 0) : 0;
-      let starsHtml = '';
-      for (let s = 1; s <= 5; s++) {
-        starsHtml += `<i class="fa-${s <= currentRating ? 'solid' : 'regular'} fa-star text-amber-400 text-sm" onclick="setRating('${key}', '${albumId}', ${s})"></i>`;
-      }
-      
-      document.getElementById('albumPageContent').innerHTML = `
-        <div class="flex flex-col sm:flex-row gap-6 items-center">
-          <img src="${coverUrl || 'https://images.placeholders.dev/?width=300&height=300&text=🎵&bgColor=%23111111&textColor=%23777777'}" onerror="handleImageError(this)" class="w-48 h-48 object-cover rounded border-2 border-subtle bg-zinc-900 shadow-xl">
-          <div class="flex-1 text-center sm:text-left w-full">
-            ${isToday ? `<p class="text-xs text-amber-400 font-bold tracking-widest uppercase mb-2">🎉 ¡Feliz Cumpleaños!</p>` : ''}
-            <h1 class="text-2xl font-bold text-white uppercase mb-1">${album ? album.title : ''}</h1>
-            <h3 class="text-sm text-zinc-400 font-mono mb-4">${album ? album.artist || '' : ''}${album && album.year ? ` // ${album.year}` : ''}</h3>
-            ${album && album.note ? `<p class="text-xs text-zinc-300 italic mb-4 bg-black p-3 rounded border-2 border-subtle">"${album.note}"</p>` : ''}
-            
-            <div class="mb-5 flex items-center justify-center sm:justify-start gap-3 bg-black p-3 rounded border-2 border-subtle">
-              <span class="text-xs text-zinc-400 uppercase tracking-widest font-mono">Tu Calificación:</span>
-              <div class="star-rating flex gap-1.5">${starsHtml}</div>
-            </div>
-
-            <div class="flex gap-3 justify-center sm:justify-start">
-              ${album && album.spotify ? `<a href="${album.spotify}" target="_blank" class="border-2 border-subtle text-white font-bold text-xs px-4 py-2 rounded flex items-center gap-2 transition hover:border-white bg-black shadow-[2px_2px_0px_#333]"><i class="fa-brands fa-spotify text-emerald-400"></i> Spotify</a>` : ''}
-              ${album && album.apple ? `<a href="${album.apple}" target="_blank" class="border-2 border-subtle text-white font-bold text-xs px-4 py-2 rounded flex items-center gap-2 transition hover:border-white bg-black shadow-[2px_2px_0px_#333]"><i class="fa-brands fa-apple text-pink-400"></i> Apple Music</a>` : ''}
-            </div>
-          </div>
-        </div>
-      `;
-      albumPage.classList.remove('hidden');
-    }
-
-    async function renderIsolatedDayView(fecha) {
-      isIsolatedMode = true;
-      document.getElementById('mainView').classList.add('hidden');
-      document.getElementById('brandLogo').onclick = null;
-      document.getElementById('brandLogo').classList.remove('cursor-pointer');
-
-      const albums = db[fecha] || [];
-      const isToday = fecha === getTodayKey();
-
-      if (albums.length === 0) {
-        document.getElementById('albumPageContent').innerHTML = `<p class="text-xs text-zinc-500 italic text-center py-8">No hay lanzamientos registrados para esta fecha.</p>`;
-      } else {
-        let htmlContent = '';
-        for (const album of albums) {
-          let coverUrl = album.cover;
-          if (!coverUrl) {
-            coverUrl = await getAppleCoverUrl(album.title, album.artist);
-            album.cover = coverUrl;
-          }
-
-          let currentRating = album.rating || 0;
-          let starsHtml = '';
-          for (let s = 1; s <= 5; s++) {
-            starsHtml += `<i class="fa-${s <= currentRating ? 'solid' : 'regular'} fa-star text-amber-400 text-sm" onclick="setRating('${fecha}', '${album.id}', ${s})"></i>`;
-          }
-
-          htmlContent += `
-            <div class="flex flex-col sm:flex-row gap-6 items-center border-b-2 border-subtle pb-6 mb-6 last:border-none last:pb-0 last:mb-0">
-              <img src="${coverUrl}" onerror="handleImageError(this)" class="w-48 h-48 object-cover rounded border-2 border-subtle bg-zinc-900 shadow-xl">
-              <div class="flex-1 text-center sm:text-left w-full">
-                ${isToday ? `<p class="text-xs text-amber-400 font-bold tracking-widest uppercase mb-2">🎉 ¡Feliz Cumpleaños!</p>` : ''}
-                <h1 class="text-2xl font-bold text-white uppercase mb-1">${album.title}</h1>
-                <h3 class="text-sm text-zinc-400 font-mono mb-4">${album.artist || ''}${album.year ? ` // ${album.year}` : ''}</h3>
-                ${album.note ? `<p class="text-xs text-zinc-300 italic mb-4 bg-black p-3 rounded border-2 border-subtle">"${album.note}"</p>` : ''}
-                
-                <div class="mb-5 flex items-center justify-center sm:justify-start gap-3 bg-black p-3 rounded border-2 border-subtle">
-                  <span class="text-xs text-zinc-400 uppercase tracking-widest font-mono">Tu Calificación:</span>
-                  <div class="star-rating flex gap-1.5">${starsHtml}</div>
-                </div>
-
-                <div class="flex gap-3 justify-center sm:justify-start">
-                  ${album.spotify ? `<a href="${album.spotify}" target="_blank" class="border-2 border-subtle text-white font-bold text-xs px-4 py-2 rounded flex items-center gap-2 transition hover:border-white bg-black shadow-[2px_2px_0px_#333]"><i class="fa-brands fa-spotify text-emerald-400"></i> Spotify</a>` : ''}
-                  ${album.apple ? `<a href="${album.apple}" target="_blank" class="border-2 border-subtle text-white font-bold text-xs px-4 py-2 rounded flex items-center gap-2 transition hover:border-white bg-black shadow-[2px_2px_0px_#333]"><i class="fa-brands fa-apple text-pink-400"></i> Apple Music</a>` : ''}
-                </div>
-              </div>
-            </div>
-          `;
-        }
-        document.getElementById('albumPageContent').innerHTML = htmlContent;
-      }
-
-      document.getElementById('albumPage').classList.remove('hidden');
-    }
-
-    function goHome() {
-      if (isIsolatedMode) return;
-      document.getElementById('albumPage').classList.add('hidden');
-      document.getElementById('mainView').classList.remove('hidden');
-    }
-
-    function closeModal() {
-      document.getElementById('modal').classList.add('hidden');
-      document.getElementById('modal').classList.remove('flex');
-    }
-
-    function copyDayLink(key) {
-      const url = `${window.location.origin}${window.location.pathname}?fecha=${key}`;
-      navigator.clipboard.writeText(url);
-      alert('¡Enlace único del día copiado!\n' + url);
-    }
-
-    window.onload = () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      const fecha = urlParams.get('fecha');
-
-      if (fecha && db[fecha]) {
-        renderIsolatedDayView(fecha);
-      } else {
-        renderCalendar(currentMonth);
-        preloadCovers();
-      }
-    };
-  </script>
+<body>
+<div class="wrap">
+<header>
+ <div><h1>Calendario musical</h1><p class="sub" id="sub"></p></div>
+ <div class="ctrl">
+  <button class="btn" id="prev" aria-label="Mes anterior">‹</button>
+  <select class="btn" id="msel" aria-label="Elegir mes"></select>
+  <button class="btn" id="next" aria-label="Mes siguiente">›</button>
+  <button class="btn pri" id="today">Hoy</button>
+ </div>
+</header>
+<div class="dow"><span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span></div>
+<div class="grid" id="grid"></div>
+<p class="empty" id="empty"></p>
+</div>
+
+<div class="back" id="back"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mt">
+ <div class="sh-h"><h2 id="mt"></h2><button class="btn" id="close" aria-label="Cerrar">✕</button></div>
+ <div id="list"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script>
+/* d = mes-día del álbum (MM-DD). y = año de lanzamiento. ap / sp = enlaces directos (opcionales). */
+const RAW=`ENERO
+1 Aquí vamos otra vez - 1280 Almas
+15 Almendra - Almendra (POR FIN)
+17 Circles - Mac Miller
+27 Let’s Start Here - Lil Yachty
+FEBRERO
+14 The Life of Pablo - Kanye West
+19 Por si mañana no estoy - Omar Courtz
+24 Todavía No - La Paloma
+25 Dios y la Mata de Lulo - Nicolas y los Fumadores
+26 El Madrileño - C. Tangana
+27 David Ruffin - David Ruffin (no realmente pero lo es en mi corazón)
+28 CHASE - AARON MAY
+MARZO
+3 American Teen - Khalid
+9 Como Pez en el Hielo - Nicolás y los Fumadores
+16 Gran Santiago - Teleradio Donoso
+18 Cara y Cruz - Ayax y Prok / Alles nix konkretes - AnnenMayKantereit
+22 Mika’s Laundry - Matt Champion
+24 Películas - La máquina de hacer pájaros
+25 Casiopea - Casiopea
+26 Comedown Machine - The Strokes
+28 The Dude - Quincy Jones / 10 Songs - Q
+31 JúJú & The Flowerbug - Sunny Colon
+ABRIL
+2 Starry Cat - Starry Cat
+10 The New Abnormal - The Strokes / QNEPT - JAZE
+14 Damn - Kendrick Lamar
+18 Cripta y vida - Pedropiedra / I Heard That Noise - quickly, quickly
+23 FERXXO (VOL 1: MOR) - Feid
+26 Apricot Princess - Rex Orange County / Por Cesarea - DILLOM
+MAYO
+5 Soul, PRESENT - Q
+6 Melanchole - Salvia Palth
+8 Pedropiedra - Pedropiedra
+10 Hopes and Fears - Keane
+13 Mr Morale & the Big Steppers - Kendrick Lamar
+17 IGOR - Tyler, The Creator / Sayonara - Alvaro Diaz / Hit Me Hard and Soft - Billie Eilish
+22 Omakase - Alvaro Diaz
+23 Goodbye and good Riddance - Juice Wrld
+JUNIO
+5 The Shave Experiment (Director's Cut) - Q
+6 Les Étolies Vagabondes - Nekfeu
+8 Kids See Ghost - Kanye West & Kid Cudi
+10 Channel Orange - Frank Ocean
+16 Inefable - Micro Tdh / Abysmal Thoughts - The Drums
+20 Random Access Memories - Daft Punk
+24 Swans Today - Paulie Swans
+25 Vice Versa - Rauw Alejandro
+26 El Retorno - Santiago Motorizado
+29 DATA - Tainy
+JULIO
+8 Introducción a los Fother Muckers: Menudencias (Sólo para fanáticos) - Fother Muckers
+11 166 - Milo J
+15 Gemini Rights - Steve Lacy
+16 Oh yeah? - Steve Lacy
+17 Kill the Lights - Tony Molina
+28 Utopia - Travis Scott
+30 Is This It - The Strokes
+AGOSTO
+3 Swimming - Mac Miller
+8 Coastal Grooves - Blood Orange
+10 Off The Wall - Michael Jackson / Life is a Trip - Trippie Redd
+14 ATP - Nsqk
+15 Baby - Dijon
+20 Blonde - Frank Ocean / Intershibuya La Mafia - Feid
+25 17 - Xxxtentacion
+26 All The Topings - Panuccis Pizza
+28 CTV3 Cool Tape Vol.3 - Jaden Smith / Lets get it on - Marvin Gaye
+29 Donda - Kanye West
+31 Peperina - Serú Girán
+SEPTIEMBRE
+2 Portamento - The Drums
+3 Juventud Americana - Ases Falsos
+4 Rodeo - Travis Scott / Bcos U Will Never B Free - Rex Orange County
+5 Mourn - Corbin
+6 Inútil Corazón - Axel Catalán
+7 Siembra - Rubén Blades & Willy Colón / Para Hondo - Cristobal Briceño
+9 Alta Suciedad - Andrés Calamaro
+11 Graduation - Kanye West
+12 Bailar y llorar - Teleradio Donoso
+13 Heaven Surrounds You - Surf Curse
+14 Feliz Cumpleaños FERXXO te pirateamos el álbum - Feid
+15 I will be on my one because there is a devil inside my body - Teen Suicide / SUPERNOVA - Ralphie Choo
+20 El jardin de los presentes - Invisible
+23 El Círculo - Kase.O
+24 Nothing Was The Same - Drake / Nectar - Joji
+25 De la Linea Diez al Sol - Niña Polaca
+28 Songs In The Key of Life - Stevie Wonder
+29 The Stranger - Billy Joel / Salvavidas (O de las balas perdidas) - La Maravillosa Orquesta del Alcohol
+OCTUBRE
+3 Un Golpe de Suerte - La Paloma
+6 Artaud - Pescado Rabioso / Así se hace - Fother Muckers
+8 Melophobia - Cage the Elephant
+11 Emanuel - Pedro Piedra
+18 Reconoceronte - Los Mil Jinetes / Salen otras diez - Las Chaquetas Amarillas / Glimmer of God - Jean Dawson
+26 Ballads 1 - Joji
+28 Chromakopia - Tyler, The Creator / Room in Fire - The Strokes / Dúo Niagara - Dúo Niagara
+29 Felicilandia - Alvaro Diaz / No soy uno - Fother Muckers
+31 Ghost with Skin - Corbin
+NOVIEMBRE
+3 Swans Tomorrow - Paulie Swans
+4 Her Loss - Drake & 21 Savage
+5 Absolutely - Dijon
+8 Mal que bien - Nicolas y los fumadores
+11 No - Pánico / Espejo - ZPU / Modal Soul - Mojabes
+15 Cosa Nuestra - Rauw Alejandro
+17 Syre - Jaden Smith
+18 Harmless Melodies - Yellow Days
+21 Justo y necesario - Fother Muckers / You - Larry Lovestein & The Velvet Revival / Durazno Sangrando - Invisible
+23 Roy - NSQK
+26 Una idea, pero es triste - La Paloma
+DICIEMBRE
+2 Awaken, My Love! - Childish Gambino
+4 The Lo-Fis - Steve Lacy
+6 Perro Viejo - Axel Catalán
+9 Stoney - Post Malone / Lift Your Skinny Fists like Antennas to Heaven - Godspeed You! Black Emperor
+10 Because the Internet - Childish Gambino
+11 Man On The Moon III - Kid Cudi
+14 Spiderman Into the Spiderverse - Muchos
+17 El Paisaje Salvaje - Fother Muckers
+20 La Grasa de Las Capitales - Serú Girán
+21 Sin Futuro - Axel Catalán
+24 X100PRE - Bad Bunny / Andate Cabrita - Los Mil Jinetes
+25 Una Navidad con los Fother Muckers - Fother Muckers
+30 Diaz Antes - Alvaro Diaz
+31 Si No Tienes Nada Que Decir Entonces Calla - Fother Muckers`;
+const ALBUMS=[];
+{let mo=0;const MN=["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
+RAW.split("\n").forEach(l=>{l=l.trim();const i=MN.indexOf(l);if(i>=0){mo=i+1;return}
+const x=l.match(/^(\d{1,2})\s+(.+)$/);if(!x)return;
+const d=String(mo).padStart(2,"0")+"-"+x[1].padStart(2,"0");
+x[2].split(" / ").map(s=>s.trim()).filter(Boolean).forEach((e,j)=>{const z=e.match(/^(.*?)\s*-\s*([^-]*)$/),t=(z?z[1]:e).trim(),a=(z?z[2]:"").trim();
+const s=(t+" "+a).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,36);
+ALBUMS.push({id:s+"-"+d+"-"+j,d,t,a})})})}
+const LINKS={"por-si-manana-no-estoy-omar-courtz-02-19-0":{ap:"https://music.apple.com/album/1877481995"}};
+ALBUMS.forEach(a=>Object.assign(a,LINKS[a.id]));
+const _EJEMPLOS=[
+{id:"motomami",d:"03-18",t:"Motomami",a:"Rosalía",y:2022},
+{id:"un-verano-sin-ti",d:"05-06",t:"Un Verano Sin Ti",a:"Bad Bunny",y:2022},
+{id:"ok-computer",d:"06-16",t:"OK Computer",a:"Radiohead",y:1997},
+{id:"random-access-memories",d:"05-17",t:"Random Access Memories",a:"Daft Punk",y:2013},
+{id:"folklore",d:"07-24",t:"Folklore",a:"Taylor Swift",y:2020},
+{id:"to-pimp-a-butterfly",d:"03-15",t:"To Pimp a Butterfly",a:"Kendrick Lamar",y:2015}
+];
+const MES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const now=new Date(),YEAR=now.getFullYear();
+let m=now.getMonth(),openKey=null,selId=null,covers={},ratings={},upId=null,assets=null,db=null;
+try{ratings=JSON.parse(localStorage.getItem("mc-ratings")||"{}")}catch(e){}
+let META={};try{META=JSON.parse(localStorage.getItem("mc-meta")||"{}")}catch(e){}
+const key=(mo,d)=>String(mo+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+const byDay=k=>ALBUMS.filter(a=>a.d===k);
+function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+function art(a){
+ const h=hash(a.id),h1=h%360,h2=(h1+60+(h>>3)%140)%360,x=20+(h>>5)%60,r=30+(h>>9)%40,rot=(h>>12)%90;
+ return `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${h}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h1} 75% 52%)"/><stop offset="1" stop-color="hsl(${h2} 80% 28%)"/></linearGradient></defs><rect width="200" height="200" fill="url(#g${h})"/><rect x="-40" y="${x*2}" width="300" height="26" fill="hsl(${h2} 90% 70%)" opacity=".28" transform="rotate(${rot-45} 100 100)"/><circle cx="${100+(x-50)}" cy="100" r="${r+30}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><circle cx="${100+(x-50)}" cy="100" r="${r}" fill="hsl(${h1} 90% 80%)" opacity=".85"/><circle cx="${100+(x-50)}" cy="100" r="6" fill="hsl(${h2} 80% 20%)"/></svg>`;
+}
+const imgOf=a=>covers[a.id]||(META[a.id]&&META[a.id].img);
+const cov=a=>imgOf(a)?`<img src="${esc(imgOf(a))}" alt="Portada de ${esc(a.t)}" loading="lazy">`:art(a);
+const apple=a=>a.ap||(META[a.id]&&META[a.id].ap)||"https://music.apple.com/co/search?term="+encodeURIComponent(a.a+" "+a.t);
+const spot=a=>a.sp||"https://open.spotify.com/search/"+encodeURIComponent(a.a+" "+a.t);
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200)}
+
+function render(){
+ $("#msel").value=m;
+ const g=$("#grid");g.innerHTML="";
+ const off=(new Date(YEAR,m,1).getDay()+6)%7,total=new Date(YEAR,m+1,0).getDate();
+ for(let i=0;i<off;i++)g.appendChild(document.createElement("div"));
+ let count=0;
+ for(let d=1;d<=total;d++){
+  const k=key(m,d),as=byDay(k),b=document.createElement("button");
+  b.className="cell"+(as.length?" has":"")+(m===now.getMonth()&&d===now.getDate()?" today":"");
+  b.setAttribute("aria-label",d+" de "+MES[m]+(as.length?": "+as.map(a=>a.t).join(", "):": sin álbum"));
+  count+=as.length;
+  b.innerHTML=(as.length?`<div class="art" style="position:absolute;inset:0;border-radius:0">${cov(as[0])}</div><div class="shade"></div>`:"")+`<span class="n">${d}</span>`+(as.length>1?`<span class="more">+${as.length-1}</span>`:"")+(as.length?`<span class="tt">${esc(as[0].t)}</span>`:"");
+  if(as.length)b.addEventListener("click",()=>openDay(k));
+  else b.disabled=true;
+  g.appendChild(b);
+ }
+ $("#empty").textContent=count?"":"Este mes todavía no tiene álbumes. Dile a Claude cuáles agregar.";
+ $("#sub").textContent=ALBUMS.length+" álbumes en el calendario";
+ want(ALBUMS.filter(a=>+a.d.slice(0,2)-1===m));
+}
+function card(a){
+ const r=ratings[a.id]||0,yrs=a.y?YEAR-a.y:null;
+ return `<article class="alb${a.id===selId?" sel":""}" id="c-${esc(a.id)}"><div class="art">${cov(a)}</div><div><h3>${esc(a.t)}</h3><p class="ar">${esc(a.a)}</p><p class="mu">${a.y?"Lanzado en "+a.y+(yrs>0?", hace "+yrs+" años":""):""}</p>
+ <div class="stars" role="group" aria-label="Calificación">${[1,2,3,4,5].map(n=>`<button class="st${r>=n?" on":""}" data-star="${n}" data-id="${esc(a.id)}" aria-label="${n} de 5 estrellas">★</button>`).join("")}</div>
+ <div class="acts"><a class="btn pri" href="${esc(spot(a))}" target="_blank" rel="noopener noreferrer">Spotify</a><a class="btn pri" href="${esc(apple(a))}" target="_blank" rel="noopener noreferrer">Apple Music</a><button class="btn" data-share="${esc(a.id)}">Copiar enlace</button>${assets?`<button class="btn" data-up="${esc(a.id)}">Subir portada</button>`:""}</div></div></article>`;
+}
+function openDay(k,id){
+ openKey=k;selId=id||null;
+ const [mo,d]=k.split("-").map(Number);
+ $("#mt").textContent=d+" de "+MES[mo-1];
+ $("#list").innerHTML=byDay(k).map(card).join("");
+ $("#back").classList.add("on");
+ if(id){const e=document.getElementById("c-"+id);e&&e.scrollIntoView({block:"center"})}
+ $("#close").focus();
+}
+function closeDay(){$("#back").classList.remove("on");openKey=null;selId=null;if(location.hash)history.replaceState(null,"",location.pathname+location.search)}
+function go(n){m=(m+n+12)%12;render()}
+$("#prev").onclick=()=>go(-1);$("#next").onclick=()=>go(1);
+$("#today").onclick=()=>{m=now.getMonth();render()};
+$("#msel").innerHTML=MES.map((n,i)=>`<option value="${i}">${n}</option>`).join("");
+$("#msel").onchange=e=>{m=+e.target.value;render()};
+$("#close").onclick=closeDay;
+$("#back").addEventListener("click",e=>{if(e.target.id==="back")closeDay()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&openKey)closeDay()});
+$("#list").addEventListener("click",async e=>{
+ const s=e.target.closest("[data-star]"),sh=e.target.closest("[data-share]"),up=e.target.closest("[data-up]");
+ if(s){const id=s.dataset.id,n=+s.dataset.star;ratings[id]=ratings[id]===n?0:n;
+  try{localStorage.setItem("mc-ratings",JSON.stringify(ratings))}catch(x){}
+  openDay(openKey,id)}
+ if(sh){const u=location.href.split("#")[0]+"#album-"+sh.dataset.share;
+  try{await navigator.clipboard.writeText(u);toast("Enlace copiado")}catch(x){location.hash="album-"+sh.dataset.share;toast("Copia el enlace de la barra de direcciones")}}
+ if(up){upId=up.dataset.up;$("#file").click()}
+});
+$("#file").onchange=async e=>{
+ const f=e.target.files[0];e.target.value="";if(!f||!upId||!assets)return;
+ try{toast("Subiendo…");const r=await assets.upload(f);
+  covers[upId]=r.url;
+  if(db)await db.doc("covers/"+upId).set({url:r.url});
+  render();if(openKey)openDay(openKey,upId);toast("Portada guardada")}
+ catch(x){toast("No se pudo subir la portada")}
+};
+function route(){
+ const h=location.hash.match(/^#album-([a-z0-9-]+)$/);if(!h)return;
+ const a=ALBUMS.find(x=>x.id===h[1]);if(!a)return;
+ m=+a.d.slice(0,2)-1;render();openDay(a.d,a.id);
+}
+window.addEventListener("hashchange",route);
+const norm=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const q=[];let busy=false;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function want(list){list.forEach(a=>{if(!META[a.id]&&!q.includes(a))q.push(a)});run()}
+async function run(){
+ if(busy)return;busy=true;
+ while(q.length){
+  let i=q.findIndex(x=>+x.d.slice(0,2)-1===m);if(i<0)i=0;
+  const a=q.splice(i,1)[0];
+  try{
+   const r=await fetch("https://itunes.apple.com/search?media=music&entity=album&limit=8&term="+encodeURIComponent(a.a+" "+a.t));
+   if(!r.ok)throw new Error("http");
+   const j=await r.json(),A=norm(a.a),T=norm(a.t);
+   const hit=j.results.find(x=>norm(x.collectionName).includes(T)&&(!A||norm(x.artistName).includes(A)||A.includes(norm(x.artistName))))||j.results.find(x=>norm(x.collectionName).includes(T));
+   META[a.id]=hit?{img:hit.artworkUrl100.replace("100x100bb","600x600bb"),ap:hit.collectionViewUrl}:{none:1};
+   try{localStorage.setItem("mc-meta",JSON.stringify(META))}catch(e){}
+   const g=$("#grid");if(g){const keep=openKey;render();if(keep)$("#list").innerHTML=byDay(keep).map(card).join("")}
+   await wait(1500);
+  }catch(e){a.tries=(a.tries||0)+1;if(a.tries<3)q.push(a);await wait(6000)}
+ }
+ busy=false;
+}
+render();route();
+(async()=>{
+ try{
+  if(!window.claude)return;
+  assets=await claude.use("assets");db=await claude.use("db");
+  if(db){db.collection("covers").onSnapshot(s=>{s.docs.forEach(d=>{const v=d.data();if(v&&v.url)covers[d.id]=v.url});render();if(openKey)openDay(openKey,selId)})}
+  if(openKey)openDay(openKey,selId);
+ }catch(x){}
+})();
+</script>
 </body>
 </html>
