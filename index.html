@@ -263,6 +263,7 @@ async function loadRatings(){
   if(openKey)$("#list").innerHTML=byDay(openKey).map(card).join("")}catch(e){}
 }
 let META={};try{META=JSON.parse(localStorage.getItem("mc-meta")||"{}")}catch(e){}
+const PRELOAD={};Object.entries(PRELOAD).forEach(([k,v])=>{if(!META[k])META[k]={img:"https://"+v[0],ap:v[1]}});
 const key=(mo,d)=>String(mo+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
 const byDay=k=>ALBUMS.filter(a=>a.d===k);
 function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
@@ -350,6 +351,8 @@ function jsonp(url){return new Promise((res,rej)=>{const cb="cb"+Math.random().t
  const t=setTimeout(()=>{clean();rej(new Error("sin respuesta"))},10000);
  window[cb]=d=>{clean();res(d)};sc.onerror=()=>{clean();rej(new Error("bloqueado"))};
  sc.src=url+"&callback="+cb;document.head.appendChild(sc)})}
+function showExport(){const o={};ALBUMS.forEach(a=>{const m=META[a.id];if(m&&m.img)o[a.id]=[m.img.replace("https://",""),m.ap]});
+ const t=document.createElement("textarea");t.style.cssText="position:fixed;inset:10% 5%;width:90%;height:80%;z-index:99;background:#fff;color:#000;font:12px monospace";t.value=JSON.stringify(o);document.body.appendChild(t);t.select()}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function want(list){list.forEach(a=>{if(!META[a.id]&&!q.includes(a))q.push(a)});run()}
 async function run(){
@@ -363,10 +366,11 @@ async function run(){
    META[a.id]=hit?{img:hit.artworkUrl100.replace("100x100bb","600x600bb"),ap:hit.collectionViewUrl}:{none:1};
    try{localStorage.setItem("mc-meta",JSON.stringify(META))}catch(e){}
    const g=$("#grid");if(g){const keep=openKey;render();if(keep)$("#list").innerHTML=byDay(keep).map(card).join("")}
-   await wait(1500);
+   $("#sub").textContent=q.length?"Buscando portadas… faltan "+q.length:ALBUMS.length+" álbumes en el calendario";await wait(600);
   }catch(e){$("#sub").textContent="No se pudo buscar portadas en Apple ("+e.message+"). Reintentando…";a.tries=(a.tries||0)+1;if(a.tries<3)q.push(a);await wait(6000)}
  }
  busy=false;
+ if(location.hash==="#exportar")showExport();
 }
 if(SUPABASE_URL&&SUPABASE_KEY&&window.supabase){
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -374,6 +378,7 @@ if(SUPABASE_URL&&SUPABASE_KEY&&window.supabase){
  $("#nmi").addEventListener("change",async e=>{myName=e.target.value.trim();try{localStorage.setItem("mc-name",myName)}catch(x){}try{await sb.from("ratings").update({name:myName||null}).eq("rater",me)}catch(x){}loadRatings()});
  setInterval(loadRatings,30000);loadRatings();
 }
+if(location.hash==="#exportar")want(ALBUMS);
 render();route();
 (async()=>{
  try{
